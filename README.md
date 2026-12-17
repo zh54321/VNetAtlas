@@ -103,6 +103,24 @@ a timestamped `*_Azure-Network.drawio` file in the current directory. Open it in
 desktop application or at [app.diagrams.net](https://app.diagrams.net/); both include the
 Azure icons it uses.
 
+### Sign in with an access token
+
+Instead of an interactive sign-in, you can use an Azure Resource Manager access token, for
+example one obtained with [EntraTokenAid](https://github.com/zh54321/EntraTokenAid):
+
+```powershell
+$Tokens = Invoke-Auth -API "management.azure.com"
+
+Disable-AzContextAutosave -Scope Process
+Clear-AzContext -Scope Process -Force
+Connect-AzAccount -AccessToken $Tokens.access_token -AccountId $Tokens.user -Tenant $Tokens.tenant
+.\Export-VNetAtlas.ps1
+```
+
+The two context commands affect only the current session. Without them, Az can merge the
+token into an earlier interactive sign-in for the same account and ignore it, and VNetAtlas
+then asks you to sign in again.
+
 ## Parameters
 
 The script has four mutually exclusive parameter sets. `Azure` is the default and queries
